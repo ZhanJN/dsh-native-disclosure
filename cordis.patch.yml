@@ -1,0 +1,24 @@
+# dsh-native-disclosure bundle patch.
+#
+# Replaces the deployment's native tool-registry root with a filtering native
+# root: the model still calls tools directly (no `run_code`), but the root only
+# declares the eager set (core + warm + bridge tools). Deferred tools leave the
+# request's tool definitions entirely, including tools registered on Agent
+# scopes, and stay discoverable through tool_search / tool_describe / tool_call.
+#
+# WARNING: this patch disables the built-in `tool-registry-native` row in the
+# same scope. If this bundle's plugin fails to load, the scope has no tool root
+# and every session reports "The selected tool registry is unavailable".
+# Verify the plugin imports before enabling (see README "Install & rollback").
+#
+# Do not enable dsh-tool-search in the same profile: it registers the same
+# bridge tool names and conflicts with this root.
+- insert:
+    - id: native-disclosure
+      name: 'dsh-native-disclosure'
+      config:
+        maxWarmTools: 8
+
+# One root per scope: the filtering root replaces the built-in native root.
+- id: tool-registry-native
+  disabled: true
